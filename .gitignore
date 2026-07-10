@@ -1,0 +1,10 @@
+.DS_Store
+.idea/
+.gradle/
+build/
+.env
+.env.local
+
+# 프로젝트 전용 Codex 실행 환경 (auth.json 등 개인 인증정보 포함, 개인 ~/.codex와 분리)
+.codex-home/
+node_modules/

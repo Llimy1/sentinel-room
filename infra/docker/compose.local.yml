@@ -1,0 +1,22 @@
+name: sentinel-room
+
+services:
+  postgres:
+    image: postgres:18.4-alpine
+    container_name: sentinel-room-postgres
+    environment:
+      POSTGRES_DB: ${SENTINEL_POSTGRES_DATABASE}
+      POSTGRES_USER: ${SENTINEL_DATABASE_USERNAME}
+      POSTGRES_PASSWORD: ${SENTINEL_DATABASE_PASSWORD}
+    ports:
+      - "${SENTINEL_POSTGRES_PORT}:5432"
+    volumes:
+      - sentinel-room-postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${SENTINEL_DATABASE_USERNAME} -d ${SENTINEL_POSTGRES_DATABASE}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  sentinel-room-postgres-data:

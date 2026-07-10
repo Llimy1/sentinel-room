@@ -1,0 +1,14 @@
+{
+  "name": "sentinel-room-mcp-wrapper",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Codex subagent가 Sentinel Room MCP Gateway(/mcp/invoke)를 표준 MCP tool-calling으로 부를 수 있게 감싸는 얇은 wrapper. 역할(agentId)마다 별도 프로세스로 띄워 tool 노출 범위를 제한한다.",
+  "bin": {
+    "sentinel-mcp-wrapper": "src/index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "zod": "^4.4.3"
+  }
+}

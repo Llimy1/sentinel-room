@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: sentinel-room
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${SENTINEL_DATABASE_URL}
+    username: ${SENTINEL_DATABASE_USERNAME}
+    password: ${SENTINEL_DATABASE_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    locations: classpath:db/migration
+
+server:
+  port: ${SENTINEL_API_PORT:8081}
+
+sentinel:
+  commit-hash: ${SENTINEL_COMMIT_HASH:}
+  deployment-version: ${SENTINEL_DEPLOYMENT_VERSION:}
+  slack:
+    webhook-url: ${SENTINEL_SLACK_WEBHOOK_URL:}
+  aws:
+    region: ${SENTINEL_AWS_REGION:ap-northeast-2}
+  k8s:
+    namespace: ${SENTINEL_K8S_NAMESPACE:default}
+  github:
+    token: ${SENTINEL_GITHUB_TOKEN:}
+  repo:
+    root: ${SENTINEL_REPO_ROOT:${user.dir}}
