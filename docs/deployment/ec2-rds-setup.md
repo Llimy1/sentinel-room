@@ -2,6 +2,18 @@
 
 Sentinel Room을 로컬이 아니라 실제 AWS에 올리기 위한 최소 구성. `sentinel` IAM(read-only)으로는 생성 불가 — 관리자 권한 계정으로 진행할 것.
 
+## 실제 구성 결과 (2026-07-10, 세션 7)
+
+아래 가이드대로 진행됐지만 실제로는 몇 가지가 다르게 생성됐음 — 다음에 참고할 것:
+
+- **RDS 마스터 유저**: `sentinel`이 아니라 콘솔 기본값 `postgres` 그대로 생성됨
+- **Initial database name**: 안 넣고 생성돼서 `sentinel_room` DB가 없었음 — `postgres` DB로 접속해서 `CREATE DATABASE sentinel_room;`을 수동으로 실행해야 했음
+- **AMI**: Amazon Linux 2023이 아니라 **Ubuntu 26.04**로 생성됨 — 기본 SSH 유저는 `ec2-user`가 아니라 `ubuntu`, Java 설치도 `dnf`가 아니라 `apt-get install openjdk-21-jre-headless`
+- **Key pair**: 새로 안 만들고 기존 `deci-duel` 프로젝트 키(`~/dev/pem/deci-duel.pem`)를 재사용
+- **8081 인바운드 규칙**: 최초 EC2 생성 시 빠뜨려서, 배포까지 성공했는데 외부에서 접속이 안 되는 문제로 나중에 따로 추가함
+- **실제 Elastic IP**: `43.200.201.167`, **실제 RDS 엔드포인트**: `database-1.cjo0ewyquxaw.ap-northeast-2.rds.amazonaws.com`
+- **CI/CD 배포**는 개인 로그인 키가 아니라 별도 생성한 `sentinel-room-deploy` 키로 진행(`EC2_DEPLOY_KEY`/`EC2_HOST` GitHub Secrets), `ubuntu` 계정에 `systemctl restart/status sentinel-room`만 허용하는 범위 제한 sudo 규칙 추가
+
 ## 예상 비용 (ap-northeast-2, 서울 리전 기준, 월 단가 대략치)
 
 | 리소스 | 스펙 | 대략 비용 |
