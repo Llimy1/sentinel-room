@@ -2,6 +2,8 @@ package com.sentinelroom.gateway.application;
 
 import com.sentinelroom.gateway.api.dto.McpInvokeRequest;
 import com.sentinelroom.gateway.api.dto.McpInvokeResponse;
+import com.sentinelroom.gateway.approval.ApprovalRequestEntity;
+import com.sentinelroom.gateway.approval.ApprovalService;
 import com.sentinelroom.gateway.audit.AuditLogService;
 import com.sentinelroom.gateway.audit.AuditResultStatus;
 import com.sentinelroom.gateway.mcp.McpToolExecutor;
@@ -17,6 +19,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.core.env.Environment;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.Instant;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -48,6 +51,9 @@ class McpGatewayServiceTests {
 
     @Mock
     private Environment environment;
+
+    @Mock
+    private ApprovalService approvalService;
 
     @InjectMocks
     private McpGatewayService gatewayService;
@@ -106,6 +112,14 @@ class McpGatewayServiceTests {
     void requiresApprovalEvenWhenNotInAllowedTools() {
         given(incidentEventRepository.existsById(incidentId)).willReturn(true);
         given(agentPolicyRegistry.findByAgentId("remediation-agent")).willReturn(remediationAgentPolicy());
+        Instant now = Instant.now();
+        UUID approvalId = UUID.randomUUID();
+        ApprovalRequestEntity approval = org.mockito.Mockito.mock(ApprovalRequestEntity.class);
+        given(approval.getId()).willReturn(approvalId);
+        given(approval.getExpiresAt()).willReturn(now.plusSeconds(1800));
+        given(approvalService.requestApproval(eq(incidentId), eq("remediation-agent"), eq("Remediation Agent"),
+                eq("k8s.deployments.request_rollout_restart"), any()))
+                .willReturn(approval);
 
         McpInvokeResponse response = gatewayService.invoke(
                 new McpInvokeRequest(
@@ -114,6 +128,8 @@ class McpGatewayServiceTests {
         );
 
         assertThat(response.status()).isEqualTo(AuditResultStatus.APPROVAL_REQUIRED.name());
+        assertThat(response.result()).containsEntry("approvalId", approvalId.toString());
+        assertThat(response.result()).doesNotContainKey("approvalToken");
         then(mcpToolExecutor).should(org.mockito.Mockito.never()).execute(anyString(), any());
     }
 

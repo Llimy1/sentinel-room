@@ -4,6 +4,7 @@ import com.sentinelroom.gateway.aws.CloudWatchLogsQueryService;
 import com.sentinelroom.gateway.aws.RdsStatusQueryService;
 import com.sentinelroom.gateway.db.DbReadonlyQueryService;
 import com.sentinelroom.gateway.github.GitHubQueryService;
+import com.sentinelroom.gateway.k8s.K8sDeploymentActionService;
 import com.sentinelroom.gateway.k8s.K8sDeploymentQueryService;
 import com.sentinelroom.gateway.k8s.K8sEventQueryService;
 import com.sentinelroom.gateway.k8s.K8sPodQueryService;
@@ -17,12 +18,15 @@ import org.springframework.stereotype.Component;
 import java.util.Map;
 
 /**
- * MCP tool 실행기. 실구현 완료: cloudwatch.logs.search, aws.rds.describe_status(AWS SDK),
- * k8s.pods.list/describe, k8s.deployments.get_status, k8s.services.describe, k8s.events.list(K8s Java client),
- * github.commit.list_recent, github.diff.get, github.pr.read(RestClient), db.query.readonly(JDBC, read-only connection),
- * repo.file.read/write, repo.search, git.diff(파일시스템/git 프로세스), test.gradle.run(Gradle 프로세스),
- * slack.thread.post/slack.approval.request(Incoming Webhook, 텍스트만 지원).
- * 나머지(k8s.deployments.request_rollout_restart/rollback)는 승인 전까지 항상 거부되므로 executor까지 도달하지 않는다.
+ * MCP tool 실행기. 여기 등록된 tool은 전부 실구현(mock 없음): cloudwatch.logs.search,
+ * aws.rds.describe_status(AWS SDK), k8s.pods.list/describe, k8s.deployments.get_status,
+ * k8s.services.describe, k8s.events.list(K8s Java client), github.commit.list_recent,
+ * github.diff.get, github.pr.read/create_draft(RestClient), db.query.readonly(JDBC, read-only
+ * connection), repo.file.read/write, repo.search, git.diff(파일시스템/git 프로세스),
+ * test.gradle.run(Gradle 프로세스), slack.thread.post/slack.approval.request(Incoming Webhook,
+ * 텍스트만 지원), k8s.deployments.request_rollout_restart/rollback(K8s Java client, 실제 쓰기).
+ * 마지막 2개는 approvalRequiredTools라 {@code gateway.approval.ApprovalService.approve(token)}를
+ * 거쳐야만 이 executor까지 도달한다 — Gateway가 승인 전에는 절대 직접 호출하지 않는다.
  */
 @Component
 @RequiredArgsConstructor
@@ -39,6 +43,7 @@ public class McpToolExecutor {
     private final RepoFileService repoFileService;
     private final GradleTestRunnerService gradleTestRunnerService;
     private final SlackToolService slackToolService;
+    private final K8sDeploymentActionService k8sDeploymentActionService;
 
     public Map<String, Object> execute(String toolName, Map<String, Object> params) {
         return switch (toolName) {
@@ -61,6 +66,8 @@ public class McpToolExecutor {
             case "test.gradle.run" -> gradleTestRunnerService.run(params);
             case "slack.thread.post" -> slackToolService.postThread(params);
             case "slack.approval.request" -> slackToolService.approvalRequest(params);
+            case "k8s.deployments.request_rollout_restart" -> k8sDeploymentActionService.rolloutRestart(params);
+            case "k8s.deployments.request_rollback" -> k8sDeploymentActionService.rollback(params);
             default -> notYetImplemented(toolName);
         };
     }

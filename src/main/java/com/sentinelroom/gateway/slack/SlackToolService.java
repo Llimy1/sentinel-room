@@ -58,6 +58,13 @@ public class SlackToolService {
         );
     }
 
+    /**
+     * MCP tool 경유가 아니라, Gateway 내부(예: 승인 흐름 알림/결과 보고)에서 직접 텍스트를 게시할 때 쓴다.
+     */
+    public boolean postText(String text) {
+        return postToWebhook(text);
+    }
+
     private boolean postToWebhook(String text) {
         if (!StringUtils.hasText(webhookUrl)) {
             throw new IllegalStateException("SENTINEL_SLACK_WEBHOOK_URL이 설정되지 않았습니다");
