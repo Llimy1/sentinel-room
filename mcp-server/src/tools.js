@@ -82,6 +82,19 @@ export const TOOLS_BY_AGENT = {
       description: "특정 PR의 상태/제목/머지 시각을 조회한다.",
       shape: { ...commonIncidentId, owner: z.string(), repo: z.string(), pullNumber: z.string() },
     },
+    {
+      name: "github.pr.create_draft",
+      description: "draft pull request를 생성한다 (merge는 별도 승인 없이는 불가, 이 tool로도 불가).",
+      shape: {
+        ...commonIncidentId,
+        owner: z.string(),
+        repo: z.string(),
+        title: z.string(),
+        head: z.string().describe("PR을 만들 소스 브랜치명"),
+        base: z.string().optional().describe("대상 브랜치 (기본 main)"),
+        body: z.string().optional().describe("PR 본문"),
+      },
+    },
   ],
   "db-impact-analyst": [
     {

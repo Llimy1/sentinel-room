@@ -71,6 +71,47 @@ public class GitHubQueryService {
         );
     }
 
+    public Map<String, Object> createDraftPullRequest(Map<String, Object> params) {
+        String owner = requireString(params, "owner");
+        String repo = requireString(params, "repo");
+        String title = requireString(params, "title");
+        String head = requireString(params, "head");
+        String base = optionalString(params, "base", "main");
+        String body = optionalString(params, "body", "");
+
+        Map<String, Object> requestBody = Map.of(
+                "title", title,
+                "head", head,
+                "base", base,
+                "body", body,
+                "draft", true
+        );
+
+        Map<String, Object> pr = gitHubRestClient.post()
+                .uri("/repos/{owner}/{repo}/pulls", owner, repo)
+                .body(requestBody)
+                .retrieve()
+                .body(new ParameterizedTypeReference<Map<String, Object>>() {
+                });
+
+        Map<String, Object> summary = new LinkedHashMap<>();
+        if (pr != null) {
+            summary.put("number", pr.get("number"));
+            summary.put("title", pr.get("title"));
+            summary.put("state", pr.get("state"));
+            summary.put("draft", pr.get("draft"));
+            summary.put("htmlUrl", pr.get("html_url"));
+        }
+
+        return Map.of(
+                "tool", "github.pr.create_draft",
+                "mock", false,
+                "owner", owner,
+                "repo", repo,
+                "pullRequest", summary
+        );
+    }
+
     public Map<String, Object> getPullRequest(Map<String, Object> params) {
         String owner = requireString(params, "owner");
         String repo = requireString(params, "repo");
@@ -131,6 +172,11 @@ public class GitHubQueryService {
             throw new IllegalArgumentException("필수 파라미터 누락: " + key);
         }
         return value.toString();
+    }
+
+    private String optionalString(Map<String, Object> params, String key, String defaultValue) {
+        Object value = params == null ? null : params.get(key);
+        return value == null || value.toString().isBlank() ? defaultValue : value.toString();
     }
 
     private int optionalInt(Map<String, Object> params, String key, int defaultValue) {

@@ -40,7 +40,7 @@ public class AgentPolicyRegistry {
                 Map.entry("deploy-diff-analyst", new AgentPolicy(
                         "deploy-diff-analyst",
                         "Deploy Diff Analyst",
-                        Set.of("github.commit.list_recent", "github.diff.get", "github.pr.read"),
+                        Set.of("github.commit.list_recent", "github.diff.get", "github.pr.read", "github.pr.create_draft"),
                         Set.of("github.push", "github.pr.merge", "github.release.create", "deploy.production"),
                         Set.of(),
                         true,

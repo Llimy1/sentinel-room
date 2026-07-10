@@ -52,6 +52,7 @@ public class McpToolExecutor {
             case "github.commit.list_recent" -> gitHubQueryService.listRecentCommits(params);
             case "github.diff.get" -> gitHubQueryService.getDiff(params);
             case "github.pr.read" -> gitHubQueryService.getPullRequest(params);
+            case "github.pr.create_draft" -> gitHubQueryService.createDraftPullRequest(params);
             case "db.query.readonly" -> dbReadonlyQueryService.query(params);
             case "repo.file.read" -> repoFileService.read(params);
             case "repo.file.write" -> repoFileService.write(params);
